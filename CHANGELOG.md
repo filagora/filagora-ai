@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-11-29
+
 ### Changed
 
 - The package registers a privacy contributor with core (`ai`): data exports hold a person's chat conversations and usage, and erasure deletes the conversations and unlinks the usage rows from the person.
