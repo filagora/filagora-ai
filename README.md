@@ -42,6 +42,7 @@ This package fires no events.
 - The ability `filagora.ai.chat` (entitlement `ai_chat.access`).
 - `UsageMeterService`: a person's answers and share of the allowance in their current window, for a billing page (bind `BillingAnchor` to count from their billing date).
 - A read-only Filament screen of embedding calls and their cost (`FilagoraAiPlugin`; ability `filagora.ai.view-usage`).
+- Privacy: a contributor registered with core (`ai`) puts a person's conversations and usage into their data export; erasure deletes the conversations and unlinks the usage rows from the person.
 
 ## Requirements
 

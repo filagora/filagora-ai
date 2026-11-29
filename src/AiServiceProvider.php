@@ -10,6 +10,7 @@ use Filagora\Ai\Contracts\ChatProvider;
 use Filagora\Ai\Contracts\EmbeddingProvider;
 use Filagora\Ai\Models\AiChatConversation;
 use Filagora\Ai\Policies\AiChatConversationPolicy;
+use Filagora\Ai\Privacy\AiDataContributor;
 use Filagora\Ai\Retrieval\RetrievalSources;
 use Filagora\Ai\Services\ChatProviderManager;
 use Filagora\Ai\Services\ChatUsageRecorder;
@@ -21,6 +22,7 @@ use Filagora\Core\Modules\Module;
 use Filagora\Core\Modules\ModuleRegistry;
 use Filagora\Core\Navigation\NavigationGroupDefinition;
 use Filagora\Core\Navigation\NavigationGroupRegistry;
+use Filagora\Core\Privacy\PrivacyContributorRegistry;
 use Filagora\Core\Schema\PackageSchema;
 use Filagora\Core\Schema\SchemaRegistry;
 use Filagora\Core\Support\GateAbilities;
@@ -62,6 +64,8 @@ class AiServiceProvider extends ServiceProvider
             icon: 'heroicon-o-cpu-chip',
             sort: 95,
         ));
+
+        $this->app->make(PrivacyContributorRegistry::class)->register(new AiDataContributor);
 
         GateAbilities::define('filagora-ai.gates');
         Gate::policy(AiChatConversation::class, AiChatConversationPolicy::class);
