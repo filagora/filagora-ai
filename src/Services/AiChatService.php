@@ -6,6 +6,7 @@ namespace Filagora\Ai\Services;
 
 use Filagora\Ai\Contracts\ChatProvider;
 use Filagora\Ai\Enums\AiChatMessageRole;
+use Filagora\Ai\Exceptions\ChatLimitReached;
 use Filagora\Ai\Models\AiChatConversation;
 use Filagora\Ai\Models\AiChatMessage;
 use Generator;
@@ -29,7 +30,18 @@ class AiChatService
         private readonly ChatRetrieval $retrieval,
         private readonly ChatProvider $provider,
         private readonly GroundingPrompt $grounding,
+        private readonly ChatLimits $limits,
     ) {}
+
+    /**
+     * Whether this person may ask another question now. Check it before keeping their message.
+     *
+     * @throws ChatLimitReached
+     */
+    public function assertWithinLimits(Authenticatable $user): void
+    {
+        $this->limits->assertWithin($user);
+    }
 
     public function startConversation(Authenticatable $user, string $firstMessage): AiChatConversation
     {
@@ -97,18 +109,57 @@ class AiChatService
      */
     private function buildProviderMessages(AiChatConversation $conversation, array $retrievedContext): array
     {
-        $history = $conversation->messages()
+        $history = $this->trimmed($conversation->messages()
             ->get()
             ->map(fn (AiChatMessage $message): array => [
                 'role' => $message->role->value,
                 'content' => $message->content,
             ])
-            ->all();
+            ->all());
 
         return [
             ['role' => 'system', 'content' => $this->systemPrompt($retrievedContext)],
             ...$history,
         ];
+    }
+
+    /**
+     * The newest part of a conversation that fits `filagora-ai.chat.limits.history_characters`, so a
+     * long one does not cost more with every message it adds. The latest message is always kept, and
+     * what is sent starts with a question, not a half-dropped answer. 0 sends the whole conversation.
+     *
+     * @param  list<array{role: string, content: string}>  $history
+     * @return list<array{role: string, content: string}>
+     */
+    private function trimmed(array $history): array
+    {
+        $budget = (int) config('filagora-ai.chat.limits.history_characters', 0);
+
+        if ($budget <= 0 || $history === []) {
+            return $history;
+        }
+
+        $kept = [];
+        $used = 0;
+
+        foreach (array_reverse($history) as $message) {
+            $length = mb_strlen($message['content']);
+
+            if ($kept !== [] && $used + $length > $budget) {
+                break;
+            }
+
+            $kept[] = $message;
+            $used += $length;
+        }
+
+        $kept = array_reverse($kept);
+
+        while (count($kept) > 1 && $kept[0]['role'] !== 'user') {
+            array_shift($kept);
+        }
+
+        return $kept;
     }
 
     /**

@@ -91,6 +91,16 @@ return [
         'system_prompt' => null,
         // A stand-in monthly allowance in the usage log's cost unit (USD). Unset, the meter shows a count.
         'allowance_usd' => env('AI_USAGE_ALLOWANCE_USD'),
+        // What one person may ask, checked before anything is sent to the provider. A limit of 0 is
+        // off. `history_characters` is how much of a conversation is sent with each question (the
+        // newest part; the latest message is always sent). With an allowance set above, a person who
+        // has spent it is refused until the window resets, unless `enforce_allowance` is false.
+        'limits' => [
+            'per_hour' => env('AI_CHAT_LIMIT_PER_HOUR', 30),
+            'per_day' => env('AI_CHAT_LIMIT_PER_DAY', 100),
+            'history_characters' => env('AI_CHAT_HISTORY_CHARACTERS', 24000),
+            'enforce_allowance' => true,
+        ],
         'anthropic' => [
             'api_key' => env('ANTHROPIC_API_KEY'),
             'model' => env('ANTHROPIC_CHAT_MODEL', 'claude-sonnet-5'),
