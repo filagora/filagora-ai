@@ -5,6 +5,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `chat.limits` (`per_hour` 30, `per_day` 100, `history_characters` 24000, `enforce_allowance` true; 0 turns a limit off) and `AiChatService::assertWithinLimits($user)`, which throws `ChatLimitReached` (`limit` is `hour`, `day` or `allowance`). Check it before keeping a person's message.
+
+### Fixed
+
+- A conversation sent to the provider is cut to the newest `history_characters` characters (the latest message is always sent), so one does not cost more with every message it adds.
+- With `chat.allowance_usd` set, a person who has spent it is refused until the window resets, instead of the allowance only driving a percentage.
+
 ## [0.1.9] - 2026-11-29
 
 ### Changed
