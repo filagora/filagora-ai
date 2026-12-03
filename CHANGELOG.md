@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-03
+
 ### Added
 
 - `chat.limits` (`per_hour` 30, `per_day` 100, `history_characters` 24000, `enforce_allowance` true; 0 turns a limit off) and `AiChatService::assertWithinLimits($user)`, which throws `ChatLimitReached` (`limit` is `hour`, `day` or `allowance`). Check it before keeping a person's message.
