@@ -70,6 +70,8 @@ Register the plugin on a Filament panel:
 Extend through documented contracts, events and registries. Anything not documented
 is `@internal`.
 
+Step-by-step guides: [turn on the member chat](docs/turn-on-the-chat.md), [build a chat page](docs/build-a-chat-page.md) and [add a retrieval source](docs/add-a-retrieval-source.md).
+
 ## Testing
 
 ```bash
